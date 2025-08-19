@@ -1,0 +1,33 @@
+import socket
+import ssl
+
+target_host = "www.google.com"
+target_port = 443
+
+# Create a regular TCP socket
+client = socket.create_connection((target_host, target_port))
+
+# Wrap the socket with SSL context
+context = ssl.create_default_context()
+ssl_client = context.wrap_socket(client, server_hostname=target_host)
+
+# Send HTTP GET request over the encrypted connection
+request = "GET / HTTP/1.1\r\nHost: google.com\r\nConnection: close\r\n\r\n"
+ssl_client.send(request.encode())
+
+# Receive the full response
+response = b""
+while True:
+    try:
+        data = ssl_client.recv(4096)
+        if not data:
+            break
+        response += data
+    except:
+        break
+
+# Print decoded response
+print(response.decode('utf-8', errors='ignore'))
+
+# Close the connection
+ssl_client.close()
